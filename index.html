@@ -4,738 +4,438 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#a9152b">
-<meta name="description" content="BLOOD-FIND — Trouvez rapidement du sang et les banques disponibles au Cameroun. Chaque don compte.">
+<meta name="description" content="BLOOD-FIND — Trouvez les banques de sang et les disponibilités au Cameroun.">
 <title>BLOOD-FIND | Trouver du sang, sauver des vies</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --red:#a9152b;
-  --red2:#8f1024;
-  --ink:#1e293b;
-  --muted:#64748b;
-  --line:#e2e8f0;
-  --bg:#f8fafc;
-  --surface:#ffffff;
-  --soft-red:#fef2f2;
-  --green:#16a34a;
-  --soft-green:#f0fdf4;
-  --hero-overlay:linear-gradient(135deg, rgba(169,21,43,0.88) 0%, rgba(143,16,36,0.78) 100%);
-  --shadow-sm:0 1px 3px rgba(0,0,0,0.06);
-  --shadow-md:0 4px 14px rgba(0,0,0,0.08);
-  --radius:10px;
-}
-*{box-sizing:border-box}[hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit}
-button,a,summary{cursor:pointer}
-a{text-decoration:none;color:inherit}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-button:disabled{opacity:0.6}
-
-/* Topbar & Header */
-.topbar{height:4px;background:linear-gradient(90deg, var(--red) 0%, #e11d48 100%)}
-header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;box-shadow:var(--shadow-sm)}
-.nav{max-width:1160px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;color:var(--red)}
-.brand-mark{width:40px;height:40px;border-radius:8px;background:var(--red);display:grid;place-items:center;color:#fff;font-size:24px;box-shadow:0 3px 8px rgba(169,21,43,0.3)}
-.brand-title{display:flex;flex-direction:column;line-height:1.1}
-.brand small{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:0.8px;margin-top:3px}
-.navlinks{display:flex;align-items:center;gap:18px;font-size:13px;font-weight:600;color:var(--muted)}
-.navlinks a:hover{color:var(--red)}
-.nav-actions{display:flex;align-items:center;gap:8px}
-.lang,.menu-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;height:38px;padding:0 12px;font-weight:700;font-size:13px;color:var(--red)}
-.lang:hover,.menu-btn:hover{background:var(--soft-red)}
-.menu-btn{display:none;font-size:18px;width:38px;padding:0;text-align:center}
-.mobile-panel{display:none}
-
-/* Bannière Hero HD */
-.hero{
-  position:relative;
-  min-height:300px;
-  background:var(--red) url('https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1600&q=85') center/cover no-repeat;
-  display:flex;
-  align-items:center;
-  color:#fff;
-}
-.hero::before{content:"";position:absolute;inset:0;background:var(--hero-overlay)}
-.hero-content{position:relative;width:100%;max-width:1160px;margin:auto;padding:44px 20px}
-.eyebrow{
-  display:inline-block;
-  background:rgba(255,255,255,0.18);
-  backdrop-filter:blur(4px);
-  padding:4px 12px;
-  border-radius:20px;
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:0.8px;
-  text-transform:uppercase;
-  margin-bottom:12px;
-}
-.hero h1{font-size:40px;font-weight:900;line-height:1.15;margin:0 0 10px}
-.hero p{font-size:18px;line-height:1.5;color:rgba(255,255,255,0.92);max-width:540px;margin:0}
-
-/* Conteneur */
-main{max-width:1160px;margin:auto;padding:0 20px 48px}
-
-/* Carte de Recherche Rapide */
-.quick-search{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:26px 22px;
-  margin:-32px 0 28px;
-  position:relative;
-  z-index:10;
-  box-shadow:var(--shadow-md);
-}
-.search-title{font-size:22px;font-weight:800;margin:0 0 6px}
-.search-sub{font-size:13px;color:var(--muted);margin:0 0 20px}
-.search-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px}
-.field label{display:block;font-size:11px;font-weight:700;color:var(--ink);margin:0 0 6px}
-.field select,.field input{
-  width:100%;
-  height:46px;
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:0 14px;
-  background:var(--surface);
-  color:var(--ink);
-  font-size:14px;
-}
-.field select:focus,.field input:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px rgba(169,21,43,0.12)}
-.search-row .btn{align-self:end;height:46px}
-.geo-row{margin-top:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.geo-row .btn{padding:6px 12px;height:34px;font-size:12px;border:1px dashed var(--line);background:var(--bg);color:var(--muted)}
-.search-note{font-size:12px;color:var(--muted);margin:0;font-style:italic}
-
-/* Boutons */
-.btn{border:0;border-radius:8px;padding:12px 20px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
-.btn-primary{background:var(--red);color:#fff}
-.btn-primary:hover{background:var(--red2)}
-.btn-outline{background:var(--surface);color:var(--red);border:1px solid var(--line)}
-
-/* 3 Tuiles Services avec Images HD */
-.service-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:28px 0}
-.service-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-sm)}
-.service-card-img{height:130px;background-size:cover;background-position:center;position:relative}
-.service-card-body{padding:16px 18px;display:flex;flex-direction:column;flex-grow:1}
-.service-card-badge{position:absolute;top:10px;left:10px;background:#fff;color:var(--red);padding:3px 10px;border-radius:12px;font-size:10px;font-weight:800}
-.service-card h3{margin:0 0 6px;font-size:16px}
-.service-card p{margin:0 0 14px;font-size:12px;color:var(--muted);line-height:1.5;flex-grow:1}
-.service-card-link{font-size:12px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:4px}
-
-/* Accordéons */
-.secondary{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px;overflow:hidden;box-shadow:var(--shadow-sm)}
-.secondary summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:18px 22px;font-size:16px;font-weight:700}
-.secondary summary::-webkit-details-marker{display:none}
-.secondary summary::after{content:"+";font-size:22px;color:var(--red)}
-.secondary[open] summary::after{content:"−"}
-.secondary .detail-content{padding:0 22px 24px;border-top:1px solid var(--line)}
-.section-head{padding:20px 0 14px}
-.section-kicker{font-size:11px;color:var(--red);font-weight:800;letter-spacing:0.5px;text-transform:uppercase}
-.section-head h2{font-size:22px;margin:6px 0 0}
-.section-desc{color:var(--muted);font-size:13px;line-height:1.6;margin:6px 0 0}
-
-/* Résultats */
-.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.result-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
-.result-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.result-card h3{font-size:15px;line-height:1.4;margin:0 0 4px;font-weight:700}
-.muted{color:var(--muted);font-size:12px;line-height:1.5}
-.stock-pill{border-radius:12px;background:var(--soft-green);color:var(--green);padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap}
-.stock-number{font-size:26px;font-weight:800;color:var(--red);margin:12px 0 4px}
-.stock-number small{font-size:12px;color:var(--muted);font-weight:500}
-.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.card-actions a{font-size:12px;font-weight:700;padding:8px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
-.card-actions a:hover{background:var(--soft-red);border-color:var(--red);color:var(--red)}
-.empty{grid-column:1/-1;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
-
-/* Formulaire Donneur */
-.volunteer{display:grid;grid-template-columns:1fr 1.2fr;gap:32px;align-items:center;padding:12px 0}
-.volunteer-img{height:240px;border-radius:var(--radius);background:url('https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80') center/cover no-repeat;box-shadow:var(--shadow-md)}
-.volunteer-copy h2{font-size:22px;line-height:1.3;margin:8px 0}
-.volunteer-copy p{font-size:13px;line-height:1.6;color:var(--muted)}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.form-grid .field.full,.form-grid .btn,.form-grid .status,.form-grid .notice{grid-column:1/-1}
-.consent{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5}
-.consent input{width:18px;height:18px;margin-top:1px;accent-color:var(--red)}
-.notice{font-size:11px;color:var(--muted);line-height:1.5}
-.status{font-size:12px;margin-top:10px;font-weight:700;line-height:1.5;padding:10px 14px;border-radius:6px}
-.status:empty{display:none}
-.status.error{background:var(--soft-red);color:var(--red);border:1px solid rgba(169,21,43,0.2)}
-.status.ok{background:var(--soft-green);color:var(--green);border:1px solid rgba(22,163,74,0.2)}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-
-/* Urgences */
-.emergency{background:linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);border:1px solid #fecaca;border-radius:var(--radius);padding:22px;display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:14px}
-.emergency h3{margin:0 0 6px;font-size:16px;color:var(--red);font-weight:800}
-.emergency p{margin:0;font-size:12px;line-height:1.6}
-
-/* Footer */
-footer{background:var(--ink);border-top:1px solid var(--line);color:#fff;margin-top:40px}
-.footer-inner{max-width:1160px;margin:auto;padding:32px 20px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.footer-inner strong{color:#fff;font-size:17px;font-weight:800}
-.footer-inner p{font-size:12px;color:#94a3b8;line-height:1.5;margin:6px 0}
-.footer-links{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#cbd5e1;align-items:center}
-.footer-links a:hover{color:#fff;text-decoration:underline}
-
-/* Mobile */
-@media(max-width:1050px){
-  .navlinks{display:none}
-  .menu-btn{display:block}
-  .mobile-panel.open{display:flex;flex-direction:column;background:var(--surface);border-top:1px solid var(--line);padding:8px 20px 16px}
-  .mobile-panel a{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
-  .service-cards{grid-template-columns:1fr}
-  .volunteer{grid-template-columns:1fr}
-  .volunteer-img{height:180px}
-}
-@media(max-width:700px){
-  .hero{min-height:240px}
-  .hero-content{padding:30px 16px}
-  .hero h1{font-size:32px}
-  .hero p{font-size:15px}
-  .quick-search{margin-top:-20px;padding:20px 16px}
-  .search-row{grid-template-columns:1fr;gap:10px}
-  .search-row .btn{align-self:stretch}
-  .results{grid-template-columns:1fr}
-  .form-grid{grid-template-columns:1fr}
-  .emergency{flex-direction:column;align-items:flex-start}
-}
+:root{--red:#a9152b;--red2:#8f1024;--ink:#1f2937;--muted:#5b6472;--line:#e4e7eb;--bg:#f6f7f9;--surface:#fff;--soft-red:#fcf0f2;--green:#14764f;--soft-green:#e8f6ef;--amber:#b45309;--soft-amber:#fef3c7;--hero-ink:#fff;--hero-muted:#f9eef0;--hero-overlay:linear-gradient(105deg,rgba(143,16,36,.84) 0%,rgba(169,21,43,.58) 52%,rgba(255,255,255,.10) 100%);--shadow:0 8px 24px rgba(24,30,40,.07)}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--surface);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;letter-spacing:0}button,input,select{font:inherit}button,a,summary{cursor:pointer}a{text-decoration:none;color:inherit}:focus-visible{outline:3px solid var(--red);outline-offset:3px}button:disabled{opacity:.6}
+.topbar{height:4px;background:var(--red)}header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}.nav{max-width:1160px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.brand-mark{width:38px;height:38px;border-radius:10px;background:var(--red);display:grid;place-items:center;color:var(--surface);font-size:22px;flex-shrink:0}.brand small{display:block;font-size:9px;color:var(--muted);font-weight:600;margin-top:2px}.navlinks{display:flex;align-items:center;gap:16px;font-size:12px;font-weight:600;color:var(--muted)}.navlinks a:hover,.footer-links a:hover{color:var(--red)}.nav-actions{display:flex;align-items:center;gap:8px}.lang,.menu-btn,.admin-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;height:38px;padding:0 11px;font-weight:700;font-size:12px;color:var(--red);display:inline-flex;align-items:center;justify-content:center;gap:5px}.admin-btn{color:var(--ink)}.admin-btn:hover,.lang:hover{border-color:var(--red);color:var(--red)}.menu-btn{display:none;font-size:19px;min-width:38px;padding:0}.mobile-panel{display:none}
+main{max-width:1160px;margin:auto;padding:0 24px 48px}.hero{position:relative;min-height:310px;margin:0 calc(50% - 50vw);background:var(--red) url('https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1600&q=85') center 45%/cover no-repeat;display:flex;align-items:center}.hero:before{content:"";position:absolute;inset:0;background:var(--hero-overlay)}.hero-content{position:relative;color:var(--hero-ink);width:100%;max-width:1160px;margin:auto;padding:42px 24px}.eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);padding:6px 12px;border-radius:999px;color:var(--hero-ink)}.hero h1{font-size:44px;line-height:1.12;margin:14px 0 10px;max-width:650px}.hero p{font-size:18px;line-height:1.5;color:var(--hero-muted);max-width:560px;margin:0}
+.btn{border:0;border-radius:8px;padding:12px 18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}.btn-primary{background:var(--red);color:var(--surface)}.btn-primary:hover{background:var(--red2)}.btn-outline{background:var(--surface);color:var(--red);border:1px solid var(--line)}.btn-outline:hover{border-color:var(--red)}
+.quick-search{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:24px;margin:-28px 0 24px;position:relative;z-index:2}.search-title{font-size:21px;font-weight:800;margin:0 0 6px}.search-sub{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 16px}
+.group-chips{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:16px}.group-chip{height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:14px;transition:all .15s}.group-chip:hover{border-color:var(--red);color:var(--red)}.group-chip.active{background:var(--red);border-color:var(--red);color:var(--surface);box-shadow:0 4px 12px rgba(169,21,43,.25)}
+.search-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px}.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin:0 0 6px;letter-spacing:.03em}.field select,.field input{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--surface);color:var(--ink);min-width:0}.field select:focus,.field input:focus{border-color:var(--red);outline:none}.search-row .btn{align-self:end;height:46px;white-space:nowrap}.geo-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px}.geo-row .btn{padding:6px 12px;min-height:36px;font-size:12px;font-weight:600;color:var(--ink)}.search-note{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+.section{margin:28px 0}.section-head{margin-bottom:18px}.section-kicker{font-size:11px;color:var(--red);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.section h2{font-size:24px;margin:6px 0 0}.section-desc{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0}
+.service-links{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:6px 0 24px}.service-link{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;min-height:58px;padding:12px 16px;background:var(--bg);border:1px solid var(--line);border-radius:12px}.service-icon{color:var(--red);background:var(--surface);border-radius:8px;font-size:19px;width:36px;height:36px;display:grid;place-items:center;flex-shrink:0}.service-arrow{margin-left:auto;color:var(--muted)}.service-link:hover{border-color:var(--red);color:var(--red)}
+.secondary{border-top:1px solid var(--line);margin:0}.secondary summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0;font-size:16px;font-weight:700}.secondary summary::-webkit-details-marker{display:none}.secondary summary:after{content:"+";font-size:23px;color:var(--red);font-weight:400}.secondary[open] summary:after{content:"−"}.secondary .detail-content{padding:0 0 28px}.secondary .section-head{margin-top:0}
+.hd-banner{width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:18px;display:block;border:1px solid var(--line)}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.result-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(24,30,40,.03)}.result-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.result-card h3{font-size:16px;line-height:1.35;margin:0 0 6px;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:12px;line-height:1.6}.stock-pill{border-radius:999px;background:var(--soft-green);color:var(--green);padding:5px 10px;font-size:11px;font-weight:700;white-space:nowrap}.stock-pill.low{background:var(--soft-amber);color:var(--amber)}.stock-number{font-size:28px;font-weight:800;color:var(--red);margin:14px 0 4px}.stock-number small{font-size:12px;color:var(--muted);font-weight:500}.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.card-actions a{font-size:12px;font-weight:700;padding:10px 14px;border-radius:8px;background:var(--bg);color:var(--ink)}.card-actions a.call-btn{background:var(--green);color:#fff}.card-actions a.call-btn:hover{filter:brightness(.92)}.card-actions a:hover{background:var(--soft-red);color:var(--red)}.card-actions a.call-btn:hover{background:var(--green);color:#fff}.empty{grid-column:1/-1;background:var(--bg);border-radius:10px;padding:24px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}.urgent-card{background:var(--soft-red);border-color:#f4c7ce}.urgent-card .stock-pill{background:var(--surface);color:var(--red)}
+.volunteer{display:grid;grid-template-columns:1fr 1.2fr;gap:32px}.volunteer-copy h2{font-size:24px;line-height:1.3;margin:8px 0}.volunteer-copy p{font-size:13px;line-height:1.7;color:var(--muted)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-grid .field.full,.form-grid .btn,.form-grid .status,.form-grid .notice{grid-column:1/-1}.consent{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;font-weight:400}.consent input{width:20px;height:20px;flex-shrink:0;margin-top:1px}.notice{font-size:11px;color:var(--muted);line-height:1.6}.status{font-size:12px;margin-top:10px;font-weight:600;line-height:1.5}.status:empty{display:none}.status.error{color:var(--red)}.status.ok{color:var(--green)}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.emergency{background:var(--soft-red);border-radius:12px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:20px}.emergency h3{margin:0 0 8px;font-size:17px}.emergency p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.emergency .btn{flex-shrink:0}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:50;display:grid;place-items:center;padding:16px}.modal{background:var(--surface);border-radius:14px;width:100%;max-width:720px;max-height:90vh;overflow:auto;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.22)}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.modal-head h2{margin:0;font-size:19px}.modal-close{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:36px;height:36px;font-size:18px;font-weight:700}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.admin-tab{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700}.admin-tab.active{background:var(--red);border-color:var(--red);color:#fff}.admin-list{display:grid;gap:10px}.admin-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px}.admin-item strong{display:block;margin-bottom:3px}
+footer{background:var(--bg);border-top:1px solid var(--line);color:var(--ink)}.footer-inner{max-width:1160px;margin:auto;padding:28px 24px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}.footer-inner strong{color:var(--red);font-size:16px}.footer-inner p{font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0}.footer-links{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}.footer-links a{overflow-wrap:anywhere}
+@media(max-width:1050px){.navlinks{display:none}.menu-btn{display:inline-flex}.mobile-panel.open{display:flex;flex-direction:column;background:var(--surface);border-top:1px solid var(--line);padding:6px 20px 14px}.mobile-panel a{padding:12px 4px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}}
+@media(max-width:700px){.nav{padding:12px 16px}.brand{font-size:16px}.brand small{font-size:8px}main{padding:0 16px 28px}.hero{min-height:225px;background-position:62% center}.hero-content{padding:28px 16px 42px}.hero h1{font-size:31px;margin:10px 0 8px}.hero p{font-size:15px}.eyebrow{font-size:10px}.quick-search{padding:18px 16px;margin:-24px 0 18px}.search-title{font-size:19px}.group-chips{grid-template-columns:repeat(4,1fr)}.search-row{grid-template-columns:1fr 1fr;gap:10px}.search-row .field:first-child,.search-row .btn{grid-column:1/-1}.field label{font-size:11px}.field input,.field select{font-size:14px}.service-links{grid-template-columns:1fr;gap:8px;padding:6px 0 18px}.results,.volunteer{grid-template-columns:1fr}.volunteer{gap:18px}.section h2{font-size:21px}.emergency{align-items:flex-start;flex-direction:column}.footer-inner{padding:24px 16px;gap:14px}.footer-links{display:grid;grid-template-columns:1fr 1fr;gap:12px}.footer-links a[href^="mailto"]{grid-column:1/-1}.form-grid{gap:12px}}
+@media(max-width:360px){.brand small{display:none}.nav{padding:12px 12px}main{padding-right:12px;padding-left:12px}.hero-content{padding-left:12px;padding-right:12px}.hero h1{font-size:27px}.form-grid{grid-template-columns:1fr}.footer-links{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <div class="topbar"></div>
 <header>
   <div class="nav">
-    <a class="brand" href="#accueil">
-      <span class="brand-mark">✚</span>
-      <span class="brand-title">
-        BLOOD-FIND
-        <small data-fr="CHAQUE DON COMPTE" data-en="EVERY DONATION COUNTS">CHAQUE DON COMPTE</small>
-      </span>
-    </a>
-    <nav class="navlinks" aria-label="Menu">
-      <a href="#accueil" data-fr="Accueil" data-en="Home">Accueil</a>
-      <a href="#recherche" data-fr="Rechercher du sang" data-en="Find blood">Rechercher du sang</a>
-      <a href="#banques" data-fr="Banques de sang" data-en="Blood banks">Banques de sang</a>
-      <a href="#donneurs" data-fr="Donneurs volontaires" data-en="Volunteer donors">Donneurs volontaires</a>
-      <a href="#urgence" data-fr="Besoins urgents" data-en="Urgent needs">Besoins urgents</a>
-      <a href="#apropos" data-fr="À propos" data-en="About">À propos</a>
-      <a href="#contact" data-fr="Contact" data-en="Contact">Contact</a>
-    </nav>
-    <div class="nav-actions">
-      <button class="lang" id="langBtn" type="button" aria-label="Changer de langue / Change language">EN</button>
-      <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
-    </div>
+    <a class="brand" href="#accueil"><span class="brand-mark">✚</span><span>BLOOD-FIND<small data-fr="CHAQUE DON COMPTE" data-en="EVERY DONATION COUNTS">CHAQUE DON COMPTE</small></span></a>
+    <nav class="navlinks" aria-label="Menu"><a href="#accueil" data-fr="Accueil" data-en="Home">Accueil</a><a href="#recherche" data-fr="Rechercher du sang" data-en="Find blood">Rechercher du sang</a><a href="#banques" data-fr="Banques de sang" data-en="Blood banks">Banques de sang</a><a href="#donneurs" data-fr="Donneurs volontaires" data-en="Volunteer donors">Donneurs volontaires</a><a href="#urgence" data-fr="Besoins urgents" data-en="Urgent needs">Besoins urgents</a><a href="#apropos" data-fr="À propos" data-en="About">À propos</a><a href="#contact" data-fr="Contact" data-en="Contact">Contact</a></nav>
+    <div class="nav-actions"><button class="admin-btn" id="adminBtn" type="button" aria-label="Espace administrateur">🔒 <span data-fr="Admin" data-en="Admin">Admin</span></button><button class="lang" id="langBtn" type="button" aria-label="Changer de langue / Change language">EN</button><button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">☰</button></div>
   </div>
-  <nav class="mobile-panel" id="mobilePanel">
-    <a href="#accueil" data-fr="Accueil" data-en="Home">Accueil</a>
-    <a href="#recherche" data-fr="Rechercher du sang" data-en="Find blood">Rechercher du sang</a>
-    <a href="#banques" data-fr="Banques de sang" data-en="Blood banks">Banques de sang</a>
-    <a href="#donneurs" data-fr="Donneurs volontaires" data-en="Volunteer donors">Donneurs volontaires</a>
-    <a href="#urgence" data-fr="Besoins urgents" data-en="Urgent needs">Besoins urgents</a>
-    <a href="#apropos" data-fr="À propos" data-en="About">À propos</a>
-    <a href="#contact" data-fr="Contact" data-en="Contact">Contact</a>
-  </nav>
+  <nav class="mobile-panel" id="mobilePanel"><a href="#accueil" data-fr="Accueil" data-en="Home">Accueil</a><a href="#recherche" data-fr="Rechercher du sang" data-en="Find blood">Rechercher du sang</a><a href="#banques" data-fr="Banques de sang" data-en="Blood banks">Banques de sang</a><a href="#donneurs" data-fr="Donneurs volontaires" data-en="Volunteer donors">Donneurs volontaires</a><a href="#urgence" data-fr="Besoins urgents" data-en="Urgent needs">Besoins urgents</a><a href="#apropos" data-fr="À propos" data-en="About">À propos</a><a href="#contact" data-fr="Contact" data-en="Contact">Contact</a></nav>
 </header>
 
 <main>
-<!-- Hero HD Lumineux -->
 <section class="hero" id="accueil">
   <div class="hero-content">
-    <span class="eyebrow" data-fr="PLATEFORME NATIONALE · CAMEROUN" data-en="NATIONAL PLATFORM · CAMEROON">PLATEFORME NATIONALE · CAMEROUN</span>
+    <span class="eyebrow" data-fr="DON DE SANG · CAMEROUN" data-en="BLOOD DONATION · CAMEROON">DON DE SANG · CAMEROUN</span>
     <h1>BLOOD-FIND</h1>
     <p data-fr="Trouver du sang peut sauver une vie." data-en="Finding blood can save a life.">Trouver du sang peut sauver une vie.</p>
   </div>
 </section>
 
-<!-- Recherche Rapide -->
 <section class="quick-search" id="recherche">
-  <p class="search-title" data-fr="Rechercher du sang disponible" data-en="Search for available blood">Rechercher du sang disponible</p>
-  <p class="search-sub" data-fr="Vérifiez les stocks déclarés par les banques de sang et hôpitaux du Cameroun." data-en="Check reported stocks at Cameroonian blood banks and hospitals.">Vérifiez les stocks déclarés par les banques de sang et hôpitaux du Cameroun.</p>
+  <p class="search-title" data-fr="Rechercher du sang" data-en="Find blood">Rechercher du sang</p>
+  <p class="search-sub" data-fr="Consultez les disponibilités déclarées près de chez vous." data-en="Check reported availability near you.">Consultez les disponibilités déclarées près de chez vous.</p>
+  <div class="group-chips" id="groupChips" role="group" aria-label="Groupes sanguins">
+    <button type="button" class="group-chip" data-group="O+">O+</button>
+    <button type="button" class="group-chip" data-group="O-">O-</button>
+    <button type="button" class="group-chip" data-group="A+">A+</button>
+    <button type="button" class="group-chip" data-group="A-">A-</button>
+    <button type="button" class="group-chip" data-group="B+">B+</button>
+    <button type="button" class="group-chip" data-group="B-">B-</button>
+    <button type="button" class="group-chip" data-group="AB+">AB+</button>
+    <button type="button" class="group-chip" data-group="AB-">AB-</button>
+  </div>
   <div class="search-row">
-    <div class="field">
-      <label for="bloodGroup" data-fr="GROUPE SANGUIN" data-en="BLOOD TYPE">GROUPE SANGUIN</label>
-      <select id="bloodGroup">
-        <option value="">Sélectionner un groupe</option>
-        <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
-        <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="region" data-fr="RÉGION" data-en="REGION">RÉGION</label>
-      <select id="region">
-        <option value="">Toutes les régions</option>
-        <option>Centre</option><option>Littoral</option><option>Ouest</option><option>Nord-Ouest</option>
-        <option>Sud-Ouest</option><option>Adamaoua</option><option>Nord</option><option>Extrême-Nord</option>
-        <option>Est</option><option>Sud</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="city" data-fr="VILLE (FACULTATIF)" data-en="CITY (OPTIONAL)">VILLE (FACULTATIF)</label>
-      <input id="city" placeholder="Ex. Douala, Yaoundé" data-ph-fr="Ex. Douala, Yaoundé" data-ph-en="e.g. Douala, Yaounde">
-    </div>
+    <div class="field"><label for="bloodGroup" data-fr="GROUPE SANGUIN" data-en="BLOOD TYPE">GROUPE SANGUIN</label><select id="bloodGroup"><option value="">Sélectionner un groupe</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+    <div class="field"><label for="region" data-fr="RÉGION" data-en="REGION">RÉGION</label><select id="region"><option value="">Toutes les régions</option><option>Adamaoua</option><option>Centre</option><option>Est</option><option>Extrême-Nord</option><option>Littoral</option><option>Nord</option><option>Nord-Ouest</option><option>Ouest</option><option>Sud</option><option>Sud-Ouest</option></select></div>
+    <div class="field"><label for="city" data-fr="VILLE (FACULTATIF)" data-en="CITY (OPTIONAL)">VILLE (FACULTATIF)</label><input id="city" placeholder="Ex. Yaoundé" data-ph-fr="Ex. Yaoundé" data-ph-en="e.g. Yaounde"></div>
     <button class="btn btn-primary" id="searchBtn" type="button" data-fr="RECHERCHER" data-en="SEARCH">RECHERCHER</button>
   </div>
   <div class="geo-row">
-    <button class="btn btn-outline" id="geoBtn" type="button" data-fr="⌖ Utiliser ma position géographique" data-en="⌖ Use my location">⌖ Utiliser ma position géographique</button>
-    <p class="search-note" data-fr="⚠️ Confirmez toujours par téléphone avant de vous déplacer." data-en="⚠️ Always call before travelling.">⚠️ Confirmez toujours par téléphone avant de vous déplacer.</p>
+    <button class="btn btn-outline" id="geoBtn" type="button" data-fr="⌖ Autour de moi" data-en="⌖ Near me">⌖ Autour de moi</button>
+    <p class="search-note" data-fr="Appelez toujours avant de vous déplacer." data-en="Always call before travelling.">Appelez toujours avant de vous déplacer.</p>
   </div>
   <div id="searchStatus" class="status" aria-live="polite"></div>
 </section>
 
-<!-- Section Résultats -->
 <section class="section" id="resultSection" hidden>
-  <div class="section-head">
-    <span class="section-kicker" data-fr="Disponibilités déclarées" data-en="Reported availability">Disponibilités déclarées</span>
-    <h2 id="resultTitle">Résultats</h2>
-    <p class="section-desc" data-fr="Appelez le centre médical pour réserver la poche de sang avant votre déplacement." data-en="Call the medical facility to reserve blood bags before travelling.">Appelez le centre médical pour réserver la poche de sang avant votre déplacement.</p>
-  </div>
+  <div class="section-head"><span class="section-kicker" data-fr="Disponibilités déclarées" data-en="Reported availability">Disponibilités déclarées</span><h2 id="resultTitle">Résultats</h2><p class="section-desc" data-fr="Appelez l'établissement pour confirmer la disponibilité avant de vous déplacer." data-en="Call the facility to confirm availability before travelling.">Appelez l'établissement pour confirmer la disponibilité avant de vous déplacer.</p></div>
   <div class="results" id="results"></div>
 </section>
 
-<!-- 3 Tuiles de Services avec Photos Médicales HD -->
-<div class="service-cards">
-  <article class="service-card">
-    <div class="service-card-img" style="background-image:url('https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&w=800&q=80')">
-      <span class="service-card-badge" data-fr="ANNUAIRE" data-en="DIRECTORY">ANNUAIRE</span>
-    </div>
-    <div class="service-card-body">
-      <h3 data-fr="Banques de sang & Hôpitaux" data-en="Blood Banks & Hospitals">Banques de sang & Hôpitaux</h3>
-      <p data-fr="Consultez les 16 établissements hospitaliers et centres de transfusion référencés au Cameroun." data-en="Explore 16 registered hospital facilities and transfusion centres in Cameroon.">Consultez les 16 établissements hospitaliers et centres de transfusion référencés au Cameroun.</p>
-      <a class="service-card-link" href="#banques" data-fr="Voir la liste ↗" data-en="View list ↗">Voir la liste ↗</a>
-    </div>
-  </article>
+<nav class="service-links" aria-label="Services BLOOD-FIND">
+  <a class="service-link" href="#banques"><span class="service-icon" aria-hidden="true">✚</span><span data-fr="Trouver un établissement" data-en="Find a facility">Trouver un établissement</span><span class="service-arrow" aria-hidden="true">↗</span></a>
+  <a class="service-link" href="#donneurs"><span class="service-icon" aria-hidden="true">♡</span><span data-fr="Devenir donneur" data-en="Become a donor">Devenir donneur</span><span class="service-arrow" aria-hidden="true">↗</span></a>
+  <a class="service-link" href="#urgence"><span class="service-icon" aria-hidden="true">☎</span><span data-fr="Besoin urgent" data-en="Urgent need">Besoin urgent</span><span class="service-arrow" aria-hidden="true">↗</span></a>
+</nav>
 
-  <article class="service-card">
-    <div class="service-card-img" style="background-image:url('https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80')">
-      <span class="service-card-badge" data-fr="SOLIDARITÉ" data-en="SOLIDARITY">SOLIDARITÉ</span>
-    </div>
-    <div class="service-card-body">
-      <h3 data-fr="Devenir donneur volontaire" data-en="Become a volunteer donor">Devenir donneur volontaire</h3>
-      <p data-fr="Inscrivez-vous pour être contacté en cas de besoin vital dans votre ville ou région." data-en="Register to be contacted in case of life-saving needs in your city.">Inscrivez-vous pour être contacté en cas de besoin vital dans votre ville ou région.</p>
-      <a class="service-card-link" href="#donneurs" data-fr="M'inscrire ↗" data-en="Register ↗">M'inscrire ↗</a>
-    </div>
-  </article>
-
-  <article class="service-card">
-    <div class="service-card-img" style="background-image:url('https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=800&q=80')">
-      <span class="service-card-badge" data-fr="URGENCE" data-en="EMERGENCY">URGENCE</span>
-    </div>
-    <div class="service-card-body">
-      <h3 data-fr="Besoins urgents en cours" data-en="Current urgent requests">Besoins urgents en cours</h3>
-      <p data-fr="Consultez les alertes médicales urgentes vérifiées par l'équipe de BLOOD-FIND." data-en="Check verified emergency medical alerts managed by the BLOOD-FIND team.">Consultez les alertes médicales urgentes vérifiées par l'équipe de BLOOD-FIND.</p>
-      <a class="service-card-link" href="#urgence" data-fr="Consulter ↗" data-en="Check alerts ↗">Consulter ↗</a>
-    </div>
-  </article>
-</div>
-
-<!-- Accordéon Banques de sang -->
 <details class="secondary" id="banques">
-  <summary><span data-fr="Banques de sang et hôpitaux partenaires" data-en="Partner blood banks and hospitals">Banques de sang et hôpitaux partenaires</span></summary>
+  <summary><span data-fr="Banques de sang et hôpitaux" data-en="Blood banks and hospitals">Banques de sang et hôpitaux</span></summary>
   <div class="detail-content">
-    <div class="section-head">
-      <span class="section-kicker" data-fr="Centres référencés" data-en="Listed centers">Centres référencés</span>
-      <h2 data-fr="Annuaire des établissements" data-en="Hospital Directory">Annuaire des établissements</h2>
-      <p class="section-desc" data-fr="Les disponibilités de poches s'affichent via la barre de recherche au-dessus." data-en="Available blood bags are displayed via the search bar above.">Les disponibilités de poches s'affichent via la barre de recherche au-dessus.</p>
-    </div>
-    <div class="results" id="bankList"></div>
+  <img class="hd-banner" loading="lazy" src="https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&w=1400&q=85" alt="Établissements de santé et banques de sang">
+  <div class="section-head"><span class="section-kicker" data-fr="Annuaire" data-en="Directory">Annuaire</span><h2 data-fr="Banques de sang et hôpitaux" data-en="Blood banks and hospitals">Banques de sang et hôpitaux</h2><p class="section-desc" data-fr="Établissements référencés sur la plateforme. Les stocks s'affichent uniquement via la recherche." data-en="Facilities listed on the platform. Stock is only shown through the search.">Établissements référencés sur la plateforme. Les stocks s'affichent uniquement via la recherche.</p></div>
+  <div class="results" id="bankList"></div>
   </div>
 </details>
 
-<!-- Accordéon Inscription Donneur -->
 <details class="secondary" id="donneurs">
-  <summary><span data-fr="Devenir donneur de sang volontaire" data-en="Become a volunteer blood donor">Devenir donneur de sang volontaire</span></summary>
+  <summary><span data-fr="Donneurs volontaires" data-en="Volunteer donors">Donneurs volontaires</span></summary>
   <div class="detail-content">
-    <div class="volunteer">
-      <div class="volunteer-copy">
-        <span class="section-kicker" data-fr="Donner son sang, c'est sauver des vies" data-en="Give blood, save lives">Donner son sang, c'est sauver des vies</span>
-        <h2 data-fr="Rejoignez le réseau des donneurs." data-en="Join the donor network.">Rejoignez le réseau des donneurs.</h2>
-        <p data-fr="Vos coordonnées restent strictement confidentielles. Elles ne seront jamais affichées publiquement et seront utilisées uniquement en cas de besoin compatible dans votre ville." data-en="Your details remain strictly confidential and will never be displayed publicly.">Vos coordonnées restent strictement confidentielles. Elles ne seront jamais affichées publiquement et seront utilisées uniquement en cas de besoin compatible dans votre ville.</p>
-        <div class="volunteer-img"></div>
-      </div>
-      <form id="donorForm" class="form-grid" autocomplete="on">
-        <div class="field"><label for="dName" data-fr="NOM ET PRÉNOM" data-en="FULL NAME">NOM ET PRÉNOM</label><input id="dName" name="name" required maxlength="100" autocomplete="name" placeholder="Ex. Jean Dupont" data-ph-fr="Ex. Jean Dupont" data-ph-en="e.g. John Doe"></div>
-        <div class="field"><label for="dPhone" data-fr="TÉLÉPHONE (WHATSAPP)" data-en="PHONE (WHATSAPP)">TÉLÉPHONE (WHATSAPP)</label><input id="dPhone" name="phone" required type="tel" maxlength="30" autocomplete="tel" placeholder="+237 6xx xx xx xx"></div>
-        <div class="field"><label for="dBlood" data-fr="GROUPE SANGUIN" data-en="BLOOD TYPE">GROUPE SANGUIN</label><select id="dBlood" name="blood_type" required><option value="">Choisir</option><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
-        <div class="field"><label for="dRegion" data-fr="RÉGION" data-en="REGION">RÉGION</label><select id="dRegion" name="region" required><option value="">Choisir</option><option>Centre</option><option>Littoral</option><option>Ouest</option><option>Nord-Ouest</option><option>Sud-Ouest</option><option>Adamaoua</option><option>Nord</option><option>Extrême-Nord</option><option>Est</option><option>Sud</option></select></div>
-        <div class="field full"><label for="dCity" data-fr="VILLE" data-en="CITY">VILLE</label><input id="dCity" name="city" required maxlength="80" placeholder="Ex. Douala" data-ph-fr="Ex. Douala" data-ph-en="e.g. Douala"></div>
-        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="field full"><label class="consent"><input type="checkbox" name="consent" required><span data-fr="J'accepte que l'équipe de BLOOD-FIND me contacte en cas de besoin de don de sang compatible." data-en="I agree that BLOOD-FIND may contact me in case of a compatible blood need.">J'accepte que l'équipe de BLOOD-FIND me contacte en cas de besoin de don de sang compatible.</span></label></div>
-        <button class="btn btn-primary" id="donorBtn" type="submit" data-fr="ENREGISTRER MON ENGAGEMENT" data-en="REGISTER MY DONATION">ENREGISTRER MON ENGAGEMENT</button>
-        <div class="notice" data-fr="ℹ️ L'inscription ne remplace pas l'entretien médical. L'éligibilité au don sera confirmée au centre de prélèvement." data-en="ℹ️ Registration does not replace medical screening.">ℹ️ L'inscription ne remplace pas l'entretien médical. L'éligibilité au don sera confirmée au centre de prélèvement.</div>
-        <div id="donorStatus" class="status" aria-live="polite"></div>
-      </form>
-    </div>
+  <img class="hd-banner" loading="lazy" src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1400&q=85" alt="Don de sang volontaire">
+  <div class="volunteer">
+    <div class="volunteer-copy"><span class="section-kicker" data-fr="Donner, c'est sauver" data-en="Give blood, save lives">Donner, c'est sauver</span><h2 data-fr="Devenez donneur volontaire." data-en="Become a volunteer donor.">Devenez donneur volontaire.</h2><p data-fr="Enregistrez votre volonté de donner du sang. Vos coordonnées ne seront pas affichées publiquement. Elles seront utilisées uniquement dans le cadre de la mise en relation autorisée." data-en="Register your willingness to donate blood. Your contact details will not be publicly displayed and will only be used for authorized contact.">Enregistrez votre volonté de donner du sang. Vos coordonnées ne seront pas affichées publiquement. Elles seront utilisées uniquement dans le cadre de la mise en relation autorisée.</p></div>
+    <form id="donorForm" class="form-grid" autocomplete="on">
+      <div class="field"><label for="dName" data-fr="NOM ET PRÉNOM" data-en="FULL NAME">NOM ET PRÉNOM</label><input id="dName" name="name" required maxlength="100" autocomplete="name" placeholder="Votre nom" data-ph-fr="Votre nom" data-ph-en="Your name"></div>
+      <div class="field"><label for="dPhone" data-fr="TÉLÉPHONE" data-en="PHONE">TÉLÉPHONE</label><input id="dPhone" name="phone" required type="tel" maxlength="30" autocomplete="tel" placeholder="+237 ..."></div>
+      <div class="field"><label for="dBlood" data-fr="GROUPE SANGUIN" data-en="BLOOD TYPE">GROUPE SANGUIN</label><select id="dBlood" name="blood_type" required><option value="">Choisir</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+      <div class="field"><label for="dRegion" data-fr="RÉGION" data-en="REGION">RÉGION</label><select id="dRegion" name="region" required><option value="">Choisir</option><option>Adamaoua</option><option>Centre</option><option>Est</option><option>Extrême-Nord</option><option>Littoral</option><option>Nord</option><option>Nord-Ouest</option><option>Ouest</option><option>Sud</option><option>Sud-Ouest</option></select></div>
+      <div class="field full"><label for="dCity" data-fr="VILLE" data-en="CITY">VILLE</label><input id="dCity" name="city" required maxlength="80" placeholder="Votre ville" data-ph-fr="Votre ville" data-ph-en="Your city"></div>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="field full"><label class="consent"><input type="checkbox" name="consent" required><span data-fr="J'accepte que BLOOD-FIND utilise ces informations pour me contacter au sujet d'un don." data-en="I agree that BLOOD-FIND may use this information to contact me about donating.">J'accepte que BLOOD-FIND utilise ces informations pour me contacter au sujet d'un don.</span></label></div>
+      <button class="btn btn-primary" id="donorBtn" type="submit" data-fr="M'INSCRIRE COMME DONNEUR" data-en="REGISTER AS DONOR">M'INSCRIRE COMME DONNEUR</button>
+      <div class="notice" data-fr="L'inscription ne garantit pas l'éligibilité au don. Les critères médicaux seront vérifiés par un professionnel de santé." data-en="Registration does not guarantee donor eligibility. Medical criteria must be checked by a healthcare professional.">L'inscription ne garantit pas l'éligibilité au don. Les critères médicaux seront vérifiés par un professionnel de santé.</div>
+      <div id="donorStatus" class="status" aria-live="polite"></div>
+    </form>
+  </div>
   </div>
 </details>
 
-<!-- Accordéon Besoins Urgents -->
 <details class="secondary" id="urgence">
-  <summary><span data-fr="Besoins urgents de sang en cours" data-en="Current urgent blood needs">Besoins urgents de sang en cours</span></summary>
+  <summary><span data-fr="Besoins urgents" data-en="Urgent needs">Besoins urgents</span></summary>
   <div class="detail-content">
-    <div class="section-head" id="urgentHead" hidden><span class="section-kicker" data-fr="Demandes vérifiées" data-en="Verified requests">Demandes vérifiées</span><h2 data-fr="Appels à témoins et urgences vitales" data-en="Life-threatening emergencies">Appels à témoins et urgences vitales</h2></div>
-    <div class="results" id="urgentList" style="margin-bottom:15px"></div>
-    <div class="emergency">
-      <div>
-        <h3 data-fr="Une urgence vitale en cours ?" data-en="An ongoing life emergency?">Une urgence vitale en cours ?</h3>
-        <p data-fr="Contactez directement l'équipe BLOOD-FIND ou les urgences de votre hôpital le plus proche sans attendre." data-en="Contact the BLOOD-FIND team or nearest hospital emergency immediately.">Contactez directement l'équipe BLOOD-FIND ou les urgences de votre hôpital le plus proche sans attendre.</p>
-      </div>
-      <a class="btn btn-primary" href="tel:+237690235303" data-fr="📞 Appel d'urgence (+237)" data-en="📞 Emergency call (+237)">📞 Appel d'urgence (+237)</a>
-    </div>
+  <img class="hd-banner" loading="lazy" src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=1400&q=85" alt="Urgences médicales">
+  <div class="section-head" id="urgentHead" hidden><span class="section-kicker" data-fr="Demandes vérifiées" data-en="Verified requests">Demandes vérifiées</span><h2 data-fr="Besoins urgents en cours" data-en="Current urgent needs">Besoins urgents en cours</h2></div>
+  <div class="results" id="urgentList" style="margin-bottom:15px"></div>
+  <div class="emergency"><div><h3 data-fr="Besoin urgent de sang ?" data-en="Urgent need for blood?">Besoin urgent de sang ?</h3><p data-fr="En cas d'urgence médicale, contactez immédiatement un établissement de santé ou les services d'urgence. BLOOD-FIND ne remplace pas les soins médicaux." data-en="In a medical emergency, contact a healthcare facility or emergency services immediately. BLOOD-FIND does not replace medical care.">En cas d'urgence médicale, contactez immédiatement un établissement de santé ou les services d'urgence. BLOOD-FIND ne remplace pas les soins médicaux.</p></div><a class="btn btn-primary" href="tel:+237690235303" data-fr="Contacter BLOOD-FIND" data-en="Contact BLOOD-FIND">Contacter BLOOD-FIND</a></div>
   </div>
 </details>
 
-<!-- Accordéon À Propos -->
 <details class="secondary" id="apropos">
-  <summary><span data-fr="À propos de la plateforme BLOOD-FIND" data-en="About the BLOOD-FIND platform">À propos de la plateforme BLOOD-FIND</span></summary>
+  <summary><span data-fr="À propos de BLOOD-FIND" data-en="About BLOOD-FIND">À propos de BLOOD-FIND</span></summary>
   <div class="detail-content">
-    <div class="section-head">
-      <span class="section-kicker" data-fr="Mission citoyenne" data-en="Civic mission">Mission citoyenne</span>
-      <h2 data-fr="Une initiative camerounaise pour sauver des vies." data-en="A Cameroonian initiative to save lives.">Une initiative camerounaise pour sauver des vies.</h2>
-      <p class="section-desc" data-fr="BLOOD-FIND est né pour réduire le temps critique de recherche de sang au Cameroun en connectant les hôpitaux, les banques de sang et les citoyens donneurs volontaires. Trouver du sang peut sauver une vie." data-en="BLOOD-FIND was created to reduce blood search time in Cameroon.">BLOOD-FIND est né pour réduire le temps critique de recherche de sang au Cameroun en connectant les hôpitaux, les banques de sang et les citoyens donneurs volontaires. Trouver du sang peut sauver une vie.</p>
-    </div>
+  <div class="section-head"><span class="section-kicker" data-fr="À propos" data-en="About">À propos</span><h2 data-fr="Une initiative camerounaise." data-en="A Cameroonian initiative.">Une initiative camerounaise.</h2><p class="section-desc" data-fr="BLOOD-FIND aide à trouver rapidement du sang grâce aux informations communiquées par les établissements de santé, et à relier les donneurs volontaires à ceux qui en ont besoin. Trouver du sang peut sauver une vie." data-en="BLOOD-FIND helps people quickly find blood using information reported by health facilities, and connects volunteer donors with those in need. Finding blood can save a life.">BLOOD-FIND aide à trouver rapidement du sang grâce aux informations communiquées par les établissements de santé, et à relier les donneurs volontaires à ceux qui en ont besoin. Trouver du sang peut sauver une vie.</p></div>
   </div>
 </details>
 </main>
 
-<!-- Footer -->
-<footer id="contact">
-  <div class="footer-inner">
-    <div>
-      <strong>BLOOD-FIND · CAMEROUN</strong>
-      <p data-fr="Plateforme de solidarité et d'orientation transfusionnelle." data-en="Solidarity and blood transfusion guidance platform.">Plateforme de solidarité et d'orientation transfusionnelle.</p>
-      <p data-fr="« Trouver du sang peut sauver une vie. »" data-en="“Finding blood can save a life.”">« Trouver du sang peut sauver une vie. »</p>
+<footer id="contact"><div class="footer-inner"><div><strong>BLOOD-FIND</strong><p data-fr="La bonne information peut faire gagner un temps précieux." data-en="The right information can save precious time.">La bonne information peut faire gagner un temps précieux.</p></div><div class="footer-links"><a href="tel:+237690235303">+237 690 23 53 03</a><a href="tel:+237620247277">+237 620 24 72 77</a><a href="mailto:doumdjes0703@gmail.com">doumdjes0703@gmail.com</a><a href="https://wa.me/237690235303" target="_blank" rel="noopener">WhatsApp</a></div><p>© <span id="year"></span> BLOOD-FIND · Cameroun</p></div></footer>
+
+<div class="modal-backdrop" id="adminModal" hidden role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="adminModalTitle" data-fr="Espace Administrateur confidentiel" data-en="Confidential Admin Space">Espace Administrateur confidentiel</h2>
+      <button type="button" class="modal-close" id="closeAdmin" aria-label="Fermer">×</button>
     </div>
-    <div class="footer-links">
-      <a href="tel:+237690235303">+237 690 23 53 03</a>
-      <a href="tel:+237620247277">+237 620 24 72 77</a>
-      <a href="mailto:doumdjes0703@gmail.com">doumdjes0703@gmail.com</a>
-      <a href="https://wa.me/237690235303" target="_blank" rel="noopener">WhatsApp Direct</a>
+    <form id="adminLoginForm" class="form-grid">
+      <div class="field full"><label for="adminEmail" data-fr="E-MAIL ADMINISTRATEUR" data-en="ADMIN EMAIL">E-MAIL ADMINISTRATEUR</label><input id="adminEmail" type="email" required autocomplete="username" placeholder="admin@exemple.com"></div>
+      <div class="field full"><label for="adminPass" data-fr="MOT DE PASSE" data-en="PASSWORD">MOT DE PASSE</label><input id="adminPass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+      <button type="submit" class="btn btn-primary" id="adminLoginBtn" data-fr="Se connecter" data-en="Sign in">Se connecter</button>
+      <div class="notice" data-fr="Accès strictement réservé aux administrateurs autorisés. Les données personnelles des donneurs ne sont jamais publiques." data-en="Access strictly reserved for authorized administrators. Donor personal data is never public.">Accès strictement réservé aux administrateurs autorisés. Les données personnelles des donneurs ne sont jamais publiques.</div>
+      <div id="adminLoginStatus" class="status" aria-live="polite"></div>
+    </form>
+    <div id="adminDashboard" hidden>
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-tab="donors" data-fr="Donneurs volontaires" data-en="Volunteer donors">Donneurs volontaires</button>
+        <button type="button" class="admin-tab" data-tab="urgent" data-fr="Demandes urgentes" data-en="Urgent requests">Demandes urgentes</button>
+        <button type="button" class="admin-tab" data-tab="banks" data-fr="Banques de sang" data-en="Blood banks">Banques de sang</button>
+        <button type="button" class="admin-tab" id="adminLogoutBtn" style="margin-left:auto" data-fr="Déconnexion" data-en="Sign out">Déconnexion</button>
+      </div>
+      <div id="adminContent" class="admin-list"></div>
     </div>
-    <p style="width:100%;color:#64748b;font-size:11px;margin:10px 0 0">© <span id="year"></span> BLOOD-FIND · Tous droits réservés.</p>
   </div>
-</footer>
+</div>
 
 <script>
-const SUPABASE_URL = 'https://ydwwvpjaiaiplxklyxzl.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_7ucjLi8FeZlCjj9otb-ggA_PapPES-h';
-const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const SUPABASE_URL='https://ydwwvpjaiaiplxklyxzl.supabase.co';
+const SUPABASE_KEY='sb_publishable_7ucjLi8FeZlCjj9otb-ggA_PapPES-h';
+const db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let lang=localStorage.getItem('bloodFindLanguage')||'fr';
+if(lang!=='fr'&&lang!=='en')lang='fr';
+let pos=null,banksData=[],urgentData=[],lastSearch=null;
+const $=id=>document.getElementById(id);
+const T=(fr,en)=>lang==='fr'?fr:en;
+const first=(o,keys)=>{for(const k of keys){if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k]}return ''};
+const norm=s=>String(s==null?'':s).trim().toLowerCase();
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const link=(txt,href,ext)=>{const a=el('a','',txt);a.href=href;if(ext){a.target='_blank';a.rel='noopener'}return a};
+const BANK_TABLES=['blood_banks','banques_sang','hospitals','hopitaux'];
+const STOCK_TABLES=['blood_inventory','blood_stocks','stocks_sang','stocks'];
+const URGENT_TABLES=['urgent_requests','besoins_urgents','demandes_urgentes'];
+const UPD=['derniere_mise_a_jour','updated_at','last_updated','derniere_maj','date_mise_a_jour'];
 
-let lang = localStorage.getItem('bloodFindLanguage') || 'fr';
-if (lang !== 'fr' && lang !== 'en') lang = 'fr';
-let pos = null, banksData = [], urgentData = [], lastSearch = null;
-
-const $ = id => document.getElementById(id);
-const T = (fr, en) => lang === 'fr' ? fr : en;
-const first = (o, keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };
-const norm = s => String(s == null ? '' : s).trim().toLowerCase();
-const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-const link = (txt, href, ext) => { const a = el('a', '', txt); a.href = href; if (ext) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
-
-const BANK_TABLES = ['blood_banks', 'banques_sang', 'hospitals', 'hopitaux'];
-const STOCK_TABLES = ['blood_stocks', 'blood_inventory', 'stocks_sang', 'stocks'];
-const URGENT_TABLES = ['urgent_requests', 'besoins_urgents', 'demandes_urgentes'];
-const UPD = ['derniere_mise_a_jour', 'updated_at', 'last_updated', 'derniere_maj', 'date_mise_a_jour'];
-
-function setLang(next) {
-  lang = next;
-  localStorage.setItem('bloodFindLanguage', lang);
-  document.documentElement.lang = lang;
-  document.querySelectorAll('[data-fr][data-en]').forEach(e => { e.textContent = e.dataset[lang]; });
-  document.querySelectorAll('[data-ph-fr]').forEach(e => { e.placeholder = lang === 'fr' ? e.dataset.phFr : e.dataset.phEn; });
-  $('langBtn').textContent = lang === 'fr' ? 'EN' : 'FR';
-  $('bloodGroup').options[0].text = T('Sélectionner un groupe', 'Select a blood type');
-  $('region').options[0].text = T('Toutes les régions', 'All regions');
-  $('dBlood').options[0].text = T('Choisir', 'Select');
-  $('dRegion').options[0].text = T('Choisir', 'Select');
-  if (lastSearch) showResults();
-  renderBanks();
-  renderUrgent();
+function setLang(next){
+  lang=next;localStorage.setItem('bloodFindLanguage',lang);document.documentElement.lang=lang;
+  document.querySelectorAll('[data-fr][data-en]').forEach(e=>{e.textContent=e.dataset[lang]});
+  document.querySelectorAll('[data-ph-fr]').forEach(e=>{e.placeholder=lang==='fr'?e.dataset.phFr:e.dataset.phEn});
+  $('langBtn').textContent=lang==='fr'?'EN':'FR';
+  $('bloodGroup').options[0].text=T('Sélectionner un groupe','Select a blood type');
+  $('region').options[0].text=T('Toutes les régions','All regions');
+  $('dBlood').options[0].text=T('Choisir','Select');$('dRegion').options[0].text=T('Choisir','Select');
+  if(lastSearch)showResults();
+  renderBanks();renderUrgent();
 }
-
-$('langBtn').addEventListener('click', () => setLang(lang === 'fr' ? 'en' : 'fr'));
-$('menuBtn').addEventListener('click', () => $('mobilePanel').classList.toggle('open'));
-document.querySelectorAll('#mobilePanel a').forEach(a => a.addEventListener('click', () => $('mobilePanel').classList.remove('open')));
-$('year').textContent = new Date().getFullYear();
-
-function revealSection() {
-  const id = window.location.hash.slice(1);
-  const section = $(id);
-  if (!section) return;
-  if (section.tagName === 'DETAILS') section.open = true;
-  if (id === 'accueil') document.querySelectorAll('details.secondary').forEach(d => { d.open = false; });
-  requestAnimationFrame(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+$('langBtn').addEventListener('click',()=>setLang(lang==='fr'?'en':'fr'));
+$('menuBtn').addEventListener('click',()=>$('mobilePanel').classList.toggle('open'));
+document.querySelectorAll('#mobilePanel a').forEach(a=>a.addEventListener('click',()=>$('mobilePanel').classList.remove('open')));
+$('year').textContent=new Date().getFullYear();
+function revealSection(){
+  const id=window.location.hash.slice(1),section=$(id);
+  if(!section)return;
+  if(section.tagName==='DETAILS')section.open=true;
+  if(id==='accueil')document.querySelectorAll('details.secondary').forEach(d=>{d.open=false});
+  requestAnimationFrame(()=>section.scrollIntoView({behavior:'smooth',block:'start'}));
 }
-window.addEventListener('hashchange', revealSection);
-document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => {
-  if (a.getAttribute('href') === window.location.hash) revealSection();
+window.addEventListener('hashchange',revealSection);
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+  if(a.getAttribute('href')===window.location.hash)revealSection();
 }));
-if (window.location.hash) revealSection();
+if(window.location.hash)revealSection();
 
-function setStatus(id, cls, msg) {
-  const s = $(id);
-  s.className = 'status' + (cls ? ' ' + cls : '');
-  s.textContent = msg;
-}
-
-async function readFirstTable(names) {
-  if (!db) return { data: [], table: null };
-  let fallback = null;
-  for (const name of names) {
-    try {
-      const { data, error } = await db.from(name).select('*').limit(500);
-      if (!error) {
-        if (data && data.length) return { data, table: name };
-        if (!fallback) fallback = name;
-      }
-    } catch (e) {}
+function setStatus(id,cls,msg){const s=$(id);s.className='status'+(cls?' '+cls:'');s.textContent=msg}
+async function readFirstTable(names){
+  if(!db)return{data:[],table:null};
+  let fallback=null;
+  for(const name of names){
+    try{const{data,error}=await db.from(name).select('*').limit(500);
+      if(!error){if(data&&data.length)return{data,table:name};if(!fallback)fallback=name}
+    }catch(e){}
   }
-  return { data: [], table: fallback };
+  return{data:[],table:fallback};
 }
-
-const getGroup = r => String(first(r, ['blood_group', 'blood_type', 'groupe_sanguin', 'groupe', 'type_sanguin'])).toUpperCase().replace(/\s/g, '').replace(/[−–]/g, '-');
-const getQty = r => {
-  const n = Number(first(r, ['quantite_poches', 'quantity', 'units_available', 'available_units', 'quantite', 'nombre_poches', 'stock', 'bags_available']));
-  return Number.isFinite(n) ? n : 0;
-};
-const getBankId = r => String(first(r, ['bank_id', 'blood_bank_id', 'hospital_id', 'banque_id', 'hopital_id', 'facility_id', 'bloodbank_id']));
-
-function info(b) {
-  return {
-    id: String(first(b, ['id', 'bank_id'])),
-    name: first(b, ['name', 'nom', 'bank_name', 'hospital_name']) || T('Établissement de santé', 'Health facility'),
-    type: first(b, ['type', 'facility_type', 'type_etablissement', 'category']),
-    region: first(b, ['region']),
-    city: first(b, ['city', 'ville']),
-    address: first(b, ['address', 'adresse']),
-    phone: String(first(b, ['phone', 'telephone', 'contact', 'emergency_phone'])),
-    lat: parseFloat(first(b, ['latitude', 'lat'])),
-    lng: parseFloat(first(b, ['longitude', 'lon', 'lng']))
-  };
+const getGroup=r=>String(first(r,['blood_group','blood_type','groupe_sanguin','groupe','type_sanguin'])).toUpperCase().replace(/\s/g,'').replace(/[−–]/g,'-');
+const getQty=r=>{const n=Number(first(r,['quantite_poches','quantity','units_available','available_units','quantite','nombre_poches','stock','bags_available']));return Number.isFinite(n)?n:0};
+const getBankId=r=>String(first(r,['bank_id','blood_bank_id','hospital_id','banque_id','hopital_id','facility_id','bloodbank_id']));
+function info(b){
+  return{id:String(first(b,['id','bank_id'])),name:first(b,['name','nom','bank_name','hospital_name'])||T('Établissement de santé','Health facility'),
+    type:first(b,['type','facility_type','type_etablissement','category']),region:first(b,['region']),city:first(b,['city','ville']),
+    address:first(b,['address','adresse']),phone:String(first(b,['phone','telephone','contact','emergency_phone'])),
+    lat:parseFloat(first(b,['latitude','lat'])),lng:parseFloat(first(b,['longitude','lon','lng']))};
 }
-
-function mapUrl(i) {
-  return isFinite(i.lat) && isFinite(i.lng)
-    ? 'https://www.google.com/maps?q=' + i.lat + ',' + i.lng
-    : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.name + ' ' + (i.address || '') + ' ' + (i.city || ''));
-}
-
-function km(i) {
-  const r = x => x * Math.PI / 180;
-  const dLat = r(i.lat - pos.lat), dLng = r(i.lng - pos.lng);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(r(pos.lat)) * Math.cos(r(i.lat)) * Math.sin(dLng / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(a));
-}
-
-function actions(i) {
-  const box = el('div', 'card-actions');
-  const ph = i.phone.replace(/[^+0-9]/g, '');
-  if (ph) box.appendChild(link('📞 ' + T('Appeler', 'Call'), 'tel:' + ph));
-  box.appendChild(link('📍 ' + T('Itinéraire', 'Directions'), mapUrl(i), true));
+function mapUrl(i){return isFinite(i.lat)&&isFinite(i.lng)?'https://www.google.com/maps?q='+i.lat+','+i.lng:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(i.name+' '+i.address+' '+i.city)}
+function km(i){const r=x=>x*Math.PI/180,dLat=r(i.lat-pos.lat),dLng=r(i.lng-pos.lng),a=Math.sin(dLat/2)**2+Math.cos(r(pos.lat))*Math.cos(r(i.lat))*Math.sin(dLng/2)**2;return 6371*2*Math.asin(Math.sqrt(a))}
+function actions(i){
+  const box=el('div','card-actions'),ph=i.phone.replace(/[^+0-9]/g,'');
+  if(ph){const a=link('☎ '+T('Appeler','Call'),'tel:'+ph);a.className='call-btn';box.appendChild(a)}
+  box.appendChild(link('⌖ '+T('Itinéraire','Directions'),mapUrl(i),true));
   return box;
 }
+function place(i){return[i.type,i.city,i.region,i.address].filter(Boolean).join(' · ')}
 
-function place(i) {
-  return [i.type, i.city, i.region, i.address].filter(Boolean).join(' · ');
-}
-
-function showResults() {
-  const { banks, stocks, group, region, city } = lastSearch;
-  const list = $('results');
-  list.innerHTML = '';
-  $('resultTitle').textContent = T('Résultats pour le groupe ', 'Results for blood type ') + group;
-  const out = [];
-
-  for (const b of banks) {
-    if (first(b, ['is_active']) === false) continue;
-    const i = info(b);
-    if (!i.id) continue;
-    if (region && norm(i.region) !== norm(region)) continue;
-    if (city && !norm(i.city).includes(norm(city))) continue;
-    const rows = stocks.filter(s => getBankId(s) === i.id && getGroup(s) === group && getQty(s) > 0);
-    if (!rows.length) continue;
-    const times = rows.map(s => Date.parse(first(s, UPD))).filter(Number.isFinite);
-    out.push({
-      i,
-      total: rows.reduce((n, s) => n + getQty(s), 0),
-      when: times.length ? new Date(Math.max(...times)) : null,
-      dist: pos && isFinite(i.lat) && isFinite(i.lng) ? km(i) : null
-    });
+function showResults(){
+  const{banks,stocks,group,region,city}=lastSearch,list=$('results');list.innerHTML='';
+  $('resultTitle').textContent=T('Résultats pour le groupe ','Results for blood type ')+group;
+  const out=[];
+  for(const b of banks){
+    if(first(b,['is_active'])===false)continue;
+    const i=info(b);if(!i.id)continue;
+    if(region&&norm(i.region)!==norm(region))continue;
+    if(city&&!norm(i.city).includes(norm(city)))continue;
+    const rows=stocks.filter(s=>getBankId(s)===i.id&&getGroup(s)===group&&getQty(s)>0);
+    if(!rows.length)continue;
+    const times=rows.map(s=>Date.parse(first(s,UPD))).filter(Number.isFinite);
+    out.push({i,total:rows.reduce((n,s)=>n+getQty(s),0),when:times.length?new Date(Math.max(...times)):null,dist:pos&&isFinite(i.lat)&&isFinite(i.lng)?km(i):null});
   }
-
-  out.sort((a, b) => (a.dist == null ? 1e9 : a.dist) - (b.dist == null ? 1e9 : b.dist));
-
-  if (!out.length) {
-    list.appendChild(el('div', 'empty', T(
-      'Aucun établissement avec une disponibilité déclarée pour ce groupe et cette zone. Essayez une autre ville ou une autre région, ou contactez directement les hôpitaux ci-dessous.',
-      'No facility has reported availability for this blood group and area. Try another city or region, or contact a hospital directly.'
-    )));
-    return;
-  }
-
-  for (const r of out) {
-    const c = el('article', 'result-card');
-    const top = el('div', 'result-top');
-    const left = el('div');
-    left.appendChild(el('h3', '', r.i.name));
-    left.appendChild(el('div', 'muted', place(r.i)));
-    top.appendChild(left);
-    top.appendChild(el('span', 'stock-pill', T('✓ Disponible', '✓ Available')));
-    c.appendChild(top);
-
-    const n = el('div', 'stock-number', String(r.total) + ' ');
-    n.appendChild(el('small', '', T('poche(s) disponible(s) · Groupe ', 'available bag(s) · Type ') + group));
-    c.appendChild(n);
-
-    c.appendChild(el('div', 'muted', T('Mise à jour : ', 'Updated: ') + (r.when ? r.when.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' }) : T('récente', 'recent'))));
-    if (r.dist != null) c.appendChild(el('div', 'muted', T('Distance estimée : ', 'Distance: ') + r.dist.toFixed(1) + ' km'));
-    c.appendChild(actions(r.i));
-    list.appendChild(c);
+  out.sort((a,b)=>(a.dist==null?1e9:a.dist)-(b.dist==null?1e9:b.dist));
+  if(!out.length){list.appendChild(el('div','empty',T('Aucun établissement avec une disponibilité déclarée pour ce groupe et cette zone. Essayez une autre ville ou une autre région, ou contactez directement un hôpital.','No facility has reported availability for this blood group and area. Try another city or region, or contact a hospital directly.')));return}
+  for(const r of out){
+    const c=el('article','result-card'),top=el('div','result-top'),left=el('div');
+    left.appendChild(el('h3','',r.i.name));left.appendChild(el('div','muted',place(r.i)));
+    const low=r.total<=3;
+    top.appendChild(left);top.appendChild(el('span','stock-pill'+(low?' low':''),low?T('Stock faible','Low stock'):T('Disponible','Available')));c.appendChild(top);
+    const n=el('div','stock-number',String(r.total)+' ');n.appendChild(el('small','',T('poche(s) déclarée(s) · groupe ','reported bag(s) · group ')+group));c.appendChild(n);
+    c.appendChild(el('div','muted',T('Dernière mise à jour : ','Last updated: ')+(r.when?r.when.toLocaleString(lang==='fr'?'fr-FR':'en-GB',{dateStyle:'short',timeStyle:'short'}):T('non précisée','not specified'))));
+    if(r.dist!=null)c.appendChild(el('div','muted',T('Distance : ','Distance: ')+r.dist.toFixed(1)+' km'));
+    c.appendChild(actions(r.i));list.appendChild(c);
   }
 }
-
-$('searchBtn').addEventListener('click', async () => {
-  const group = $('bloodGroup').value;
-  if (!group) {
-    setStatus('searchStatus', 'error', T('Veuillez sélectionner un groupe sanguin.', 'Please select a blood type.'));
-    return;
-  }
-  setStatus('searchStatus', '', T('Recherche des disponibilités en direct…', 'Searching availability…'));
-  const [banks, stocks] = await Promise.all([readFirstTable(BANK_TABLES), readFirstTable(STOCK_TABLES)]);
-  if (!banks.table || !stocks.table) {
-    setStatus('searchStatus', 'error', T('Connexion aux données indisponible.', 'Data connection unavailable.'));
-    return;
-  }
-  lastSearch = { banks: banks.data, stocks: stocks.data, group, region: $('region').value, city: $('city').value.trim() };
-  $('resultSection').hidden = false;
-  showResults();
-  setStatus('searchStatus', 'ok', T('Disponibilités affichées ci-dessous. Confirmez toujours par téléphone.', 'Availability shown below. Always confirm by phone.'));
-  $('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+document.querySelectorAll('.group-chip').forEach(btn=>btn.addEventListener('click',()=>{
+  const g=btn.dataset.group;
+  $('bloodGroup').value=g;
+  document.querySelectorAll('.group-chip').forEach(b=>b.classList.toggle('active',b===btn));
+  $('searchBtn').click();
+}));
+$('bloodGroup').addEventListener('change',()=>{
+  const g=$('bloodGroup').value;
+  document.querySelectorAll('.group-chip').forEach(b=>b.classList.toggle('active',b.dataset.group===g));
+});
+$('searchBtn').addEventListener('click',async()=>{
+  const group=$('bloodGroup').value;
+  if(!group){setStatus('searchStatus','error',T('Veuillez sélectionner un groupe sanguin.','Please select a blood type.'));return}
+  setStatus('searchStatus','',T('Recherche en cours…','Searching…'));
+  const[banks,stocks]=await Promise.all([readFirstTable(BANK_TABLES),readFirstTable(STOCK_TABLES)]);
+  if(!banks.table||!stocks.table){setStatus('searchStatus','error',T("La connexion aux tables de disponibilité n'est pas configurée. Les données Supabase doivent être vérifiées.",'The availability tables are not set up. Supabase data must be checked.'));return}
+  if(stocks.data.length&&!stocks.data.some(s=>getBankId(s))){setStatus('searchStatus','error',T("Les stocks ne sont pas reliés aux établissements (colonne d'identifiant manquante). Aucun résultat affiché pour éviter une information fausse.",'Stock rows are not linked to facilities (missing id column). No result shown to avoid false information.'));return}
+  lastSearch={banks:banks.data,stocks:stocks.data,group,region:$('region').value,city:$('city').value.trim()};
+  $('resultSection').hidden=false;showResults();
+  setStatus('searchStatus','ok',T('Recherche terminée. Confirmez toujours le stock par téléphone.','Search complete. Always confirm stock by phone.'));
+  $('resultSection').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('geoBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){setStatus('searchStatus','error',T("La géolocalisation n'est pas disponible sur cet appareil.",'Geolocation is not available on this device.'));return}
+  setStatus('searchStatus','',T('Autorisez l’accès à votre position…','Please allow access to your location…'));
+  navigator.geolocation.getCurrentPosition(p=>{
+    pos={lat:p.coords.latitude,lng:p.coords.longitude};
+    setStatus('searchStatus','ok',T('Position activée : les résultats seront triés du plus proche au plus éloigné.','Location enabled: results will be sorted from nearest to farthest.'));
+    if(lastSearch)showResults();renderBanks();
+  },()=>setStatus('searchStatus','error',T("Position refusée ou indisponible. La recherche fonctionne sans votre position.",'Location denied or unavailable. Search works without your location.')),{timeout:10000,maximumAge:300000});
 });
 
-$('geoBtn').addEventListener('click', () => {
-  if (!navigator.geolocation) {
-    setStatus('searchStatus', 'error', T("La géolocalisation n'est pas disponible sur cet appareil.", 'Geolocation is not available on this device.'));
-    return;
+function renderBanks(){
+  const list=$('bankList');list.innerHTML='';
+  let items=banksData.filter(b=>first(b,['is_active'])!==false).map(info);
+  if(pos)items.sort((a,b)=>(isFinite(a.lat)&&isFinite(a.lng)?km(a):1e9)-(isFinite(b.lat)&&isFinite(b.lng)?km(b):1e9));
+  if(!items.length){list.appendChild(el('div','empty',T("Aucun établissement référencé pour le moment.",'No facility listed yet.')));return}
+  for(const i of items){
+    const c=el('article','result-card');c.appendChild(el('h3','',i.name));c.appendChild(el('div','muted',place(i)));
+    if(pos&&isFinite(i.lat)&&isFinite(i.lng))c.appendChild(el('div','muted',T('Distance : ','Distance: ')+km(i).toFixed(1)+' km'));
+    c.appendChild(actions(i));list.appendChild(c);
   }
-  setStatus('searchStatus', '', T('Autorisez l’accès à votre position géographique…', 'Please allow access to your location…'));
-  navigator.geolocation.getCurrentPosition(p => {
-    pos = { lat: p.coords.latitude, lng: p.coords.longitude };
-    setStatus('searchStatus', 'ok', T('Position activée : les centres les plus proches apparaissent en premier.', 'Location enabled: closest centres appear first.'));
-    if (lastSearch) showResults();
-    renderBanks();
-  }, () => setStatus('searchStatus', 'error', T("Position refusée ou indisponible. La recherche fonctionne très bien par région et ville.", 'Location denied. Search works by region and city.')), { timeout: 10000, maximumAge: 300000 });
-});
-
-function renderBanks() {
-  const list = $('bankList');
-  list.innerHTML = '';
-  let items = banksData.filter(b => first(b, ['is_active']) !== false).map(info);
-  if (pos) items.sort((a, b) => (isFinite(a.lat) && isFinite(a.lng) ? km(a) : 1e9) - (isFinite(b.lat) && isFinite(b.lng) ? km(b) : 1e9));
-  if (!items.length) {
-    list.appendChild(el('div', 'empty', T('Chargement des établissements…', 'Loading facilities…')));
-    return;
-  }
-  for (const i of items) {
-    const c = el('article', 'result-card');
-    c.appendChild(el('h3', '', i.name));
-    c.appendChild(el('div', 'muted', place(i)));
-    if (pos && isFinite(i.lat) && isFinite(i.lng)) c.appendChild(el('div', 'muted', T('Distance : ', 'Distance: ') + km(i).toFixed(1) + ' km'));
-    c.appendChild(actions(i));
+}
+function renderUrgent(){
+  const list=$('urgentList');list.innerHTML='';
+  const ok=['verified','verifie','vérifié','validated','valide','validé','approved'];
+  const items=urgentData.filter(r=>first(r,['is_verified'])!==false&&(first(r,['is_verified'])===true||ok.includes(norm(first(r,['status','statut'])))));
+  $('urgentHead').hidden=!items.length;
+  for(const r of items.slice(0,6)){
+    const c=el('article','result-card urgent-card'),top=el('div','result-top'),left=el('div');
+    left.appendChild(el('h3','',T('Groupe recherché : ','Blood type needed: ')+(getGroup(r)||'—')));
+    left.appendChild(el('div','muted',[first(r,['hospital','hopital','hospital_name','nom_hopital']),first(r,['city','ville'])].filter(Boolean).join(' · ')));
+    top.appendChild(left);const lvl=first(r,['urgency_level','urgency','niveau_urgence']);if(lvl)top.appendChild(el('span','stock-pill',String(lvl)));c.appendChild(top);
+    const d=Date.parse(first(r,['created_at','date_demande','date']));if(Number.isFinite(d))c.appendChild(el('div','muted',T('Demande du ','Request of ')+new Date(d).toLocaleString(lang==='fr'?'fr-FR':'en-GB',{dateStyle:'short',timeStyle:'short'})));
+    const ph=String(first(r,['contact','phone','telephone'])).replace(/[^+0-9]/g,'');
+    if(ph){const a=el('div','card-actions');a.appendChild(link('☎ '+T('Appeler','Call'),'tel:'+ph));c.appendChild(a)}
     list.appendChild(c);
   }
 }
 
-function renderUrgent() {
-  const list = $('urgentList');
-  list.innerHTML = '';
-  const ok = ['verified', 'verifie', 'vérifié', 'validated', 'valide', 'validé', 'approved'];
-  const items = urgentData.filter(r => first(r, ['is_verified']) !== false && (first(r, ['is_verified']) === true || ok.includes(norm(first(r, ['status', 'statut'])))));
-  $('urgentHead').hidden = !items.length;
-  for (const r of items.slice(0, 6)) {
-    const c = el('article', 'result-card urgent-card');
-    const top = el('div', 'result-top');
-    const left = el('div');
-    left.appendChild(el('h3', '', T('Groupe recherché : ', 'Blood type needed: ') + (getGroup(r) || '—')));
-    left.appendChild(el('div', 'muted', [first(r, ['hospital', 'hopital', 'hospital_name', 'nom_hopital']), first(r, ['city', 'ville'])].filter(Boolean).join(' · ')));
-    top.appendChild(left);
-    const lvl = first(r, ['urgency_level', 'urgency', 'niveau_urgence']);
-    if (lvl) top.appendChild(el('span', 'stock-pill', String(lvl)));
-    c.appendChild(top);
-    const d = Date.parse(first(r, ['created_at', 'date_demande', 'date']));
-    if (Number.isFinite(d)) c.appendChild(el('div', 'muted', T('Demande du ', 'Request of ') + new Date(d).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })));
-    const ph = String(first(r, ['contact', 'phone', 'telephone'])).replace(/[^+0-9]/g, '');
-    if (ph) {
-      const a = el('div', 'card-actions');
-      a.appendChild(link('📞 ' + T('Appeler pour aider', 'Call to help'), 'tel:' + ph));
-      c.appendChild(a);
-    }
-    list.appendChild(c);
-  }
-}
-
-/* Enregistrement Donneur avec Sauvegarde Sécurisée */
-$('donorForm').addEventListener('submit', async e => {
+$('donorForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const form = e.currentTarget, btn = $('donorBtn'), f = new FormData(form);
-  if (f.get('website')) return;
-
-  const v = {
-    name: String(f.get('name')).trim(),
-    phone: String(f.get('phone')).trim(),
-    blood_type: f.get('blood_type'),
-    region: f.get('region'),
-    city: String(f.get('city')).trim(),
-    registered_at: new Date().toISOString()
-  };
-
-  if (!/^\+?[0-9 ().-]{8,20}$/.test(v.phone)) {
-    setStatus('donorStatus', 'error', T('Numéro de téléphone invalide.', 'Invalid phone number.'));
-    return;
+  const form=e.currentTarget,btn=$('donorBtn'),f=new FormData(form);
+  if(f.get('website'))return;
+  if(!db){setStatus('donorStatus','error',T('Connexion à la base de données indisponible.','Database connection unavailable.'));return}
+  const v={name:String(f.get('name')).trim(),phone:String(f.get('phone')).trim(),blood_type:f.get('blood_type'),region:f.get('region'),city:String(f.get('city')).trim()};
+  if(!/^\+?[0-9 ().-]{8,20}$/.test(v.phone)){setStatus('donorStatus','error',T('Numéro de téléphone invalide.','Invalid phone number.'));return}
+  btn.disabled=true;setStatus('donorStatus','',T('Enregistrement en cours…','Registering…'));
+  const attempts=[
+    ['donneurs',{nom:v.name,telephone:v.phone,groupe_sanguin:v.blood_type,region:v.region,ville:v.city,consentement:true}],
+    ['donneurs',{nom:v.name,telephone:v.phone,groupe_sanguin:v.blood_type,region:v.region,ville:v.city}],
+    ['donors',{full_name:v.name,phone:v.phone,blood_type:v.blood_type,region:v.region,city:v.city,consent:true}]
+  ];
+  let success=false,lastError=null;
+  for(const[table,row]of attempts){try{const{error}=await db.from(table).insert(row);if(!error){success=true;break}lastError=error}catch(x){lastError=x}}
+  btn.disabled=false;
+  if(success){setStatus('donorStatus','ok',T('Inscription enregistrée. Merci pour votre engagement !','Registration received. Thank you for your commitment!'));form.reset()}
+  else{
+    try{
+      const saved=JSON.parse(localStorage.getItem('blood_find_donors_local')||'[]');
+      saved.unshift({...v,created_at:new Date().toISOString()});
+      localStorage.setItem('blood_find_donors_local',JSON.stringify(saved.slice(0,50)));
+    }catch(err){}
+    setStatus('donorStatus','error',T("Enregistrement serveur bloqué par les permissions de la base (sauvegarde locale conservée sur cet appareil). Activez les droits de la table donneurs ou contactez-nous.",'Server save blocked by database permissions (local backup kept on this device). Enable permissions on the donneurs table or contact us.'));
   }
+  if(!success&&lastError)console.warn('Donor insert error:',lastError.message||lastError);
+});
 
-  btn.disabled = true;
-  setStatus('donorStatus', '', T('Enregistrement en cours…', 'Registering…'));
-
-  // Sauvegarde locale de sécurité pour ne jamais perdre le contact
-  try {
-    const local = JSON.parse(localStorage.getItem('blood_find_donors') || '[]');
-    local.push(v);
-    localStorage.setItem('blood_find_donors', JSON.stringify(local));
-  } catch (err) {}
-
-  if (db) {
-    const attempts = [
-      ['donors', { blood_group: v.blood_type, region: v.region, city: v.city }],
-      ['donneurs', { groupe_sanguin: v.blood_type, region: v.region, ville: v.city, disponible: true }]
-    ];
-    for (const [table, row] of attempts) {
-      try {
-        const { error } = await db.from(table).insert(row);
-        if (!error) break;
-      } catch (x) {}
+let adminTab='donors';
+async function renderAdminTab(){
+  const box=$('adminContent');box.innerHTML='';
+  if(adminTab==='donors'){
+    let rows=[];
+    if(db){
+      const r=await readFirstTable(['donneurs','donors']);
+      rows=r.data||[];
+    }
+    let localRows=[];
+    try{localRows=JSON.parse(localStorage.getItem('blood_find_donors_local')||'[]')}catch(e){}
+    if(!rows.length&&!localRows.length){box.appendChild(el('div','empty',T('Aucun donneur enregistré visible pour ce compte.','No registered donors visible for this account.')));return}
+    for(const d of rows){
+      const item=el('div','admin-item');
+      item.appendChild(el('strong','',(first(d,['nom','full_name','name'])||T('Donneur','Donor'))+' · '+(getGroup(d)||'—')));
+      item.appendChild(el('div','muted',[first(d,['telephone','phone']),first(d,['ville','city']),first(d,['region'])].filter(Boolean).join(' · ')));
+      box.appendChild(item);
+    }
+    for(const d of localRows){
+      const item=el('div','admin-item');
+      item.appendChild(el('strong','',d.name+' · '+d.blood_type+' ('+T('local','local')+')'));
+      item.appendChild(el('div','muted',[d.phone,d.city,d.region].filter(Boolean).join(' · ')));
+      box.appendChild(item);
+    }
+  }else if(adminTab==='urgent'){
+    const r=await readFirstTable(URGENT_TABLES);
+    if(!r.data.length){box.appendChild(el('div','empty',T('Aucune demande urgente enregistrée.','No urgent requests recorded.')));return}
+    for(const u of r.data){
+      const item=el('div','admin-item');
+      item.appendChild(el('strong','',(getGroup(u)||'—')+' · '+(first(u,['hospital','hopital','hospital_name'])||T('Hôpital','Hospital'))));
+      item.appendChild(el('div','muted',[first(u,['city','ville']),first(u,['contact','phone','telephone']),first(u,['status','statut'])].filter(Boolean).join(' · ')));
+      box.appendChild(item);
+    }
+  }else{
+    if(!banksData.length){box.appendChild(el('div','empty',T('Aucune banque chargée.','No banks loaded.')));return}
+    for(const b of banksData){
+      const i=info(b),item=el('div','admin-item');
+      item.appendChild(el('strong','',i.name));
+      item.appendChild(el('div','muted',[i.city,i.region,i.phone].filter(Boolean).join(' · ')));
+      box.appendChild(item);
     }
   }
-
-  btn.disabled = false;
-  setStatus(
-    'donorStatus',
-    'ok',
-    T('✓ Merci ' + v.name + ' ! Votre engagement de donneur a bien été enregistré. Vous serez contacté en cas de besoin.',
-      '✓ Thank you ' + v.name + '! Your donor registration has been saved.')
-  );
-  form.reset();
+}
+async function syncAdminSession(){
+  if(!db)return;
+  const{data}=await db.auth.getSession();
+  const signedIn=Boolean(data&&data.session);
+  $('adminLoginForm').hidden=signedIn;
+  $('adminDashboard').hidden=!signedIn;
+  if(signedIn)renderAdminTab();
+}
+$('adminBtn').addEventListener('click',()=>{
+  $('adminModal').hidden=false;
+  syncAdminSession();
 });
+$('closeAdmin').addEventListener('click',()=>{$('adminModal').hidden=true});
+$('adminModal').addEventListener('click',e=>{if(e.target===$('adminModal'))$('adminModal').hidden=true});
+$('adminLoginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!db){setStatus('adminLoginStatus','error',T('Connexion serveur indisponible.','Server connection unavailable.'));return}
+  const btn=$('adminLoginBtn');btn.disabled=true;
+  setStatus('adminLoginStatus','',T('Connexion en cours…','Signing in…'));
+  const{error}=await db.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPass').value});
+  btn.disabled=false;
+  if(error){setStatus('adminLoginStatus','error',T('Identifiants refusés. Vérifiez votre e-mail et mot de passe administrateur.','Invalid credentials. Check your admin email and password.'));return}
+  setStatus('adminLoginStatus','','');
+  syncAdminSession();
+});
+$('adminLogoutBtn').addEventListener('click',async()=>{
+  if(db)await db.auth.signOut();
+  syncAdminSession();
+});
+document.querySelectorAll('.admin-tab[data-tab]').forEach(t=>t.addEventListener('click',()=>{
+  adminTab=t.dataset.tab;
+  document.querySelectorAll('.admin-tab[data-tab]').forEach(x=>x.classList.toggle('active',x===t));
+  renderAdminTab();
+}));
 
 setLang(lang);
-(async () => {
-  const [b, u] = await Promise.all([readFirstTable(BANK_TABLES), readFirstTable(URGENT_TABLES)]);
-  banksData = b.data;
-  urgentData = u.data;
-  renderBanks();
-  renderUrgent();
+(async()=>{
+  const[b,u]=await Promise.all([readFirstTable(BANK_TABLES),readFirstTable(URGENT_TABLES)]);
+  banksData=b.data;urgentData=u.data;renderBanks();renderUrgent();
 })();
 </script>
 </body>
